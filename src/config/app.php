@@ -170,6 +170,12 @@ return [
         // App\Providers\BroadcastServiceProvider::class,
         App\Providers\EventServiceProvider::class,
         App\Providers\Filament\AdminPanelProvider::class,
+        App\Providers\Filament\CmsPanelProvider::class,
+        App\Providers\Filament\TreePanelProvider::class,
+        App\Providers\Filament\NestableTreePanelProvider::class,
+        App\Providers\Filament\TabPanelProvider::class,
+        App\Providers\Filament\LightBoxPanelProvider::class,
+        App\Providers\Filament\ContactFormPanelProvider::class,
         App\Providers\RouteServiceProvider::class,
     ])->toArray(),
 

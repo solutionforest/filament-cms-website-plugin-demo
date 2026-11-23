@@ -2,7 +2,6 @@
 
 namespace App\Filament\Clusters\NestableTreePlugin\Pages;
 
-use App\Filament\Clusters\NestableTreePlugin\NestableTreePluginCluster;
 use App\Models\Category;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
@@ -13,7 +12,6 @@ class BasicTreePage extends TreePage
 {
     protected static \BackedEnum|string|null $navigationIcon = 'heroicon-o-folder';
 
-    protected static ?string $cluster = NestableTreePluginCluster::class;
 
     protected static ?int $navigationSort = 1;
 

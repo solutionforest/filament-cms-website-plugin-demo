@@ -16,6 +16,7 @@ use SolutionForest\SimpleContactForm\Models\ContactForm;
 |
 */
 
+
 Route::get('contact-forms/{key}', function ($key) {
     $form = ContactForm::findOrFail($key);
     

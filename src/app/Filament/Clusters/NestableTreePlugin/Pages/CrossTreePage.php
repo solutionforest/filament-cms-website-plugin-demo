@@ -2,7 +2,6 @@
 
 namespace App\Filament\Clusters\NestableTreePlugin\Pages;
 
-use App\Filament\Clusters\NestableTreePlugin\NestableTreePluginCluster;
 use App\Models\Category;
 use App\Models\Tag;
 use BackedEnum;
@@ -16,7 +15,6 @@ class CrossTreePage extends TreePage
 {
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-arrows-right-left';
 
-    protected static ?string $cluster = NestableTreePluginCluster::class;
 
     protected static ?int $navigationSort = 6;
 

@@ -2,7 +2,6 @@
 
 namespace App\Filament\Clusters\NestableTreePlugin\Pages;
 
-use App\Filament\Clusters\NestableTreePlugin\NestableTreePluginCluster;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -14,7 +13,6 @@ class StaticRecordsPage extends TreePage
 {
     protected static \BackedEnum|string|null $navigationIcon = 'heroicon-o-list-bullet';
 
-    protected static ?string $cluster = NestableTreePluginCluster::class;
 
     protected static ?int $navigationSort = 4;
 

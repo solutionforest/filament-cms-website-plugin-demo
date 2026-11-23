@@ -3,7 +3,6 @@
 namespace App\Filament\Clusters\SimpleLightBoxPlugin\Resources;
 
 use App\Filament\Clusters\SimpleLightBoxPlugin\Resources\ProductCategoryResource\Pages\ManageProductCategories;
-use App\Filament\Clusters\SimpleLightBoxPlugin\SimpleLightBoxPluginCluster;
 use App\Models\ProductCategory;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -20,7 +19,6 @@ use Filament\Tables\Table;
 
 class ProductCategoryResource extends \App\Filament\Resources\ProductCategories\ProductCategoryResource
 {
-    protected static ?string $cluster = SimpleLightBoxPluginCluster::class;
 
     protected static bool $shouldRegisterNavigation = true;
 

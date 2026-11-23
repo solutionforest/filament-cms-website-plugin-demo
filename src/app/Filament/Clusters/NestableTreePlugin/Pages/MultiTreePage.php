@@ -2,7 +2,6 @@
 
 namespace App\Filament\Clusters\NestableTreePlugin\Pages;
 
-use App\Filament\Clusters\NestableTreePlugin\NestableTreePluginCluster;
 use App\Models\Category;
 use App\Models\Tag;
 use Filament\Actions\Action;
@@ -14,7 +13,6 @@ class MultiTreePage extends TreePage
 {
     protected static \BackedEnum|string|null $navigationIcon = 'heroicon-o-table-cells';
 
-    protected static ?string $cluster = NestableTreePluginCluster::class;
 
     protected static ?int $navigationSort = 5;
 
