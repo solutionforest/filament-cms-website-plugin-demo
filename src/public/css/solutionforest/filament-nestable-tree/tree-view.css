@@ -16,6 +16,8 @@
   align-items: center;
   column-gap: calc(var(--spacing, 0.25rem) * 2);
   border-radius: var(--radius-lg, 0.5rem);
+  border-style: var(--tw-border-style);
+  border-width: 1px;
   padding-inline: calc(var(--spacing, 0.25rem) * 3);
   padding-block: calc(var(--spacing, 0.25rem) * 2);
   font-size: var(--text-sm, 0.875rem);
@@ -23,19 +25,22 @@
   transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
   transition-timing-function: var(--tw-ease, var(--default-transition-timing-function, cubic-bezier(0.4, 0, 0.2, 1)));
   transition-duration: var(--tw-duration, var(--default-transition-duration, 150ms));
+  border-color: var(--color-gray-200, oklch(92.8% 0.006 264.531));
   background-color: var(--color-white, #fff);
-  --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+  --tw-shadow: 0 0 #0000;
   box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   &:hover {
     @media (hover: hover) {
-      background-color: var(--color-gray-200, oklch(92.8% 0.006 264.531));
+      background-color: var(--color-gray-50, oklch(98.5% 0.002 247.839));
     }
   }
+  min-height: 2.75rem;
   position: relative;
   outline-color: transparent;
 }
 .dark .fi-tree-node-row {
-  background-color: var(--gray-800, '#1d1d1d');
+  border-color: var(--gray-700, '#3f3f46');
+  background-color: var(--gray-900, '#18181b');
   &:hover {
     @media (hover: hover) {
       background-color: color-mix(in srgb, #fff 5%, transparent);
@@ -45,9 +50,20 @@
     }
   }
 }
+.fi-tree-node-row:focus-within {
+  border-color: var(--primary-400, var(--color-indigo-400, '#818cf8'));
+}
 .fi-tree-node-row--selected {
+  border-color: var(--primary-300, var(--color-indigo-300, '#a5b4fc'));
+  background-color: var(--primary-50, var(--color-indigo-50, '#eef2ff'));
   box-shadow: inset 0 0 0 1px
         var(--primary-500, var(--color-indigo-500, '#3b82f6'));
+}
+.dark .fi-tree-node-row--selected {
+  background-color: var(--primary-900, oklch(35.9% 0.144 278.697));
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--primary-900, var(--color-indigo-900, '#312e81')) 22%, transparent);
+  }
 }
 .fi-tree-node-row--dragging {
   opacity: 50%;
@@ -103,16 +119,21 @@
 .fi-tree-drag-handle {
   flex-shrink: 0;
   cursor: grab;
-  color: var(--color-gray-300, oklch(87.2% 0.01 258.338));
+  color: var(--color-gray-400, oklch(70.7% 0.022 261.325));
+  width: 1rem;
+  height: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .dark .fi-tree-drag-handle {
-  color: var(--color-gray-600, oklch(44.6% 0.03 256.802));
+  color: var(--color-gray-500, oklch(55.1% 0.027 264.364));
 }
 .fi-tree-node-row:hover .fi-tree-drag-handle {
-  color: var(--color-gray-400, oklch(70.7% 0.022 261.325));
+  color: var(--color-gray-600, oklch(44.6% 0.03 256.802));
 }
 .dark .fi-tree-node-row:hover .fi-tree-drag-handle {
-  color: var(--color-gray-500, oklch(55.1% 0.027 264.364));
+  color: var(--color-gray-300, oklch(87.2% 0.01 258.338));
 }
 .fi-tree-drag-handle svg {
   height: calc(var(--spacing, 0.25rem) * 4);
@@ -124,6 +145,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--color-gray-950, oklch(13% 0.028 261.692));
+  font-weight: 500;
 }
 .dark .fi-tree-node-label {
   color: var(--color-white, #fff);
@@ -150,15 +172,28 @@
   align-items: center;
   column-gap: calc(var(--spacing, 0.25rem) * 1);
 }
+.fi-tree-node-actions .fi-ac {
+  gap: 0.25rem;
+}
 .fi-tree-empty-state {
-  padding-block: calc(var(--spacing, 0.25rem) * 12);
+  border-radius: var(--radius-lg, 0.5rem);
+  border-style: var(--tw-border-style);
+  border-width: 1px;
+  --tw-border-style: dashed;
+  border-style: dashed;
+  padding-inline: calc(var(--spacing, 0.25rem) * 4);
+  padding-block: calc(var(--spacing, 0.25rem) * 10);
   text-align: center;
   font-size: var(--text-sm, 0.875rem);
   line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / 0.875)));
   color: var(--color-gray-500, oklch(55.1% 0.027 264.364));
+  border-color: var(--color-gray-300, oklch(87.2% 0.01 258.338));
+  background-color: var(--color-gray-50, oklch(98.5% 0.002 247.839));
 }
 .dark .fi-tree-empty-state {
   color: var(--color-gray-400, oklch(70.7% 0.022 261.325));
+  border-color: var(--gray-700, '#3f3f46');
+  background-color: var(--gray-900, '#18181b');
 }
 .fi-tree-node-row--has-descendant-match .fi-tree-node-toggle {
   color: var(--primary-500, var(--color-indigo-500));
@@ -180,10 +215,11 @@
   background-color: var(--primary-400, var(--color-indigo-400));
 }
 .fi-tree-toolbar {
-  margin-bottom: calc(var(--spacing, 0.25rem) * 2);
+  margin-bottom: calc(var(--spacing, 0.25rem) * 3);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  column-gap: calc(var(--spacing, 0.25rem) * 2);
+  gap: calc(var(--spacing, 0.25rem) * 2);
 }
 .fi-tree-toolbar-btn {
   display: inline-flex;
@@ -344,10 +380,24 @@
 .dark .filament-nestable-tree .drop-line::before {
   background-color: var(--primary-400, var(--color-indigo-400));
 }
+@media (max-width: 640px) {
+  .fi-tree-node-row {
+    gap: 0.35rem;
+    padding-inline: 0.55rem;
+  }
+  .fi-tree-node-label {
+    font-size: 0.8rem;
+  }
+}
 @property --tw-space-y-reverse {
   syntax: "*";
   inherits: false;
   initial-value: 0;
+}
+@property --tw-border-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
 }
 @property --tw-shadow {
   syntax: "*";
@@ -422,15 +472,11 @@
   syntax: "*";
   inherits: false;
 }
-@property --tw-border-style {
-  syntax: "*";
-  inherits: false;
-  initial-value: solid;
-}
 @layer properties {
   @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
     *, ::before, ::after, ::backdrop {
       --tw-space-y-reverse: 0;
+      --tw-border-style: solid;
       --tw-shadow: 0 0 #0000;
       --tw-shadow-color: initial;
       --tw-shadow-alpha: 100%;
@@ -447,7 +493,6 @@
       --tw-ring-offset-shadow: 0 0 #0000;
       --tw-duration: initial;
       --tw-font-weight: initial;
-      --tw-border-style: solid;
     }
   }
 }
