@@ -21,7 +21,7 @@
                 'transform transition hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:transform-none hover:bg-primary-500/20',
             ])"
         >
-            <span class="font-oswald text-[20px] font-[600] tracking-wider text-gray-700 group-hover:text-primary-500">{{ $pluginDisplayName }}</span>
+            <span class="font-oswald text-[20px] font-[600] tracking-wider text-gray-700 dark:text-gray-200 group-hover:text-primary-500">{{ $pluginDisplayName }}</span>
             <div class="hover:visible flex gap-3 items-center justify-center">
                 @if (filled($demoUrl))
                     <x-filament::link :href="$demoUrl">Demo</x-filament::link>
