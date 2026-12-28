@@ -20,6 +20,7 @@
     @livewireStyles
     @vite(['resources/css/app.css'])
     @stack('styles')
+    @include('partials.google-tag-manager')
 </head>
 
 <body x-data="{ isMobileMenuOpen: false }"

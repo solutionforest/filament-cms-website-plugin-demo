@@ -5,6 +5,9 @@ namespace App\Providers;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use App\Http\Livewire\CodeWrapper;
+use Filament\Support\Facades\FilamentView;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -28,6 +31,11 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Livewire::component('code-wrapper', CodeWrapper::class);
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            fn (): string => Blade::render("@include('partials.google-tag-manager')"),
+        );
 
         Livewire::component('contact-form', \SolutionForest\SimpleContactForm\Livewire\ContactFormComponent::class);
 
