@@ -42,7 +42,9 @@ trait ConfiguresDemoPanel
             PluginInfo::NESTABLE_TREE,
             PluginInfo::TAB_PLUGIN,
             PluginInfo::SIMPLE_LIGHTBOX,
-            PluginInfo::SIMPLE_CONTACT_FORM
+            PluginInfo::SIMPLE_CONTACT_FORM,
+            PluginInfo::FLOW_BUILDER,
+            PluginInfo::UNSAVED_CHANGES_BAR,
         ], function (array $carry, string $name) {
             $startSort = 9;
 

@@ -1,0 +1,973 @@
+/*
+ * Filament Flow Builder. Every colour comes from the panel's own palette
+ * (Filament's --primary-*, --gray-*, --success-* … variables), so the builder
+ * follows any theme and dark mode. Fallbacks keep it readable outside a panel.
+ */
+.ffb {
+    --ffb-surface: #fff;
+    --ffb-surface-2: var(--gray-50, #f9fafb);
+    --ffb-surface-3: var(--gray-100, #f3f4f6);
+    --ffb-border: var(--gray-200, #e5e7eb);
+    --ffb-border-strong: var(--gray-300, #d1d5db);
+    --ffb-border-subtle: var(--gray-100, #f3f4f6);
+    --ffb-text: var(--gray-950, #030712);
+    --ffb-text-muted: var(--gray-500, #6b7280);
+    --ffb-primary: var(--primary-600, #2563eb);
+    --ffb-primary-fg: #fff;
+    --ffb-success: var(--success-600, #16a34a);
+    /* Green words need a darker shade than green shapes: 4.5:1 on light surfaces (WCAG 1.4.3). */
+    --ffb-success-text: var(--success-700, #15803d);
+    --ffb-warning: var(--warning-600, #d97706);
+    --ffb-danger: var(--danger-600, #dc2626);
+    --ffb-info: var(--info-600, #0284c7);
+    --ffb-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.dark .ffb {
+    --ffb-surface: var(--gray-900, #111827);
+    --ffb-surface-2: var(--gray-950, #030712);
+    --ffb-surface-3: var(--gray-800, #1f2937);
+    --ffb-border: rgb(255 255 255 / 0.1);
+    --ffb-border-strong: var(--gray-600, #4b5563);
+    --ffb-border-subtle: rgb(255 255 255 / 0.05);
+    --ffb-text: #fff;
+    --ffb-text-muted: var(--gray-400, #9ca3af);
+    --ffb-primary: var(--primary-400, #60a5fa);
+    --ffb-primary-fg: var(--gray-950, #030712);
+    --ffb-success: var(--success-400, #4ade80);
+    --ffb-success-text: var(--success-400, #4ade80);
+    --ffb-warning: var(--warning-400, #fbbf24);
+    --ffb-danger: var(--danger-400, #f87171);
+    --ffb-info: var(--info-400, #38bdf8);
+}
+
+.ffb {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 1rem;
+    align-items: start;
+}
+
+.ffb__canvas {
+    min-height: 36rem;
+    padding: 2rem 0.5rem 3rem;
+    border: 1px solid var(--ffb-border-subtle);
+    border-radius: 0.75rem;
+    background-color: var(--ffb-surface-2);
+    background-image: radial-gradient(color-mix(in oklab, var(--ffb-text-muted) 28%, transparent) 1px, transparent 1px);
+    background-size: 18px 18px;
+    overflow-x: auto;
+}
+
+.ffb__flow {
+    display: flex;
+    flex-direction: column;
+    align-items: safe center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ffb__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ffb__item.is-dragging {
+    opacity: 0.45;
+}
+
+.ffb__node {
+    position: relative;
+    display: block;
+    width: 20rem;
+    max-width: 100%;
+    border: 1px solid var(--ffb-border);
+    border-radius: 0.875rem;
+    background: var(--ffb-surface);
+    box-shadow: var(--ffb-shadow);
+    color: var(--ffb-text);
+    text-align: start;
+}
+
+button.ffb__node,
+.ffb__select {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    border-radius: inherit;
+}
+
+button.ffb__node {
+    width: 20rem;
+    border: 1px solid var(--ffb-border);
+    border-radius: 0.875rem;
+    background: var(--ffb-surface);
+}
+
+.ffb__select {
+    padding-inline-end: 4.5rem;
+}
+
+button.ffb__node--button {
+    cursor: pointer;
+}
+
+.ffb__toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin: -1.25rem 0.5rem 1rem;
+}
+
+.ffb__node--fixed {
+    padding: 0.75rem 1rem;
+}
+
+.ffb__node.is-selected {
+    border-color: var(--ffb-primary);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ffb-primary) 22%, transparent);
+}
+
+.ffb__node.has-problem {
+    border-color: var(--ffb-danger);
+}
+
+.ffb__select:focus-visible,
+button.ffb__node:focus-visible,
+.ffb__plus:focus-visible {
+    outline: 2px solid var(--ffb-primary);
+    outline-offset: 2px;
+}
+
+.ffb__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.ffb__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5625rem;
+}
+
+.ffb__icon svg,
+.ffb__plus svg,
+.ffb__drag svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.ffb__icon--gray { background: var(--ffb-surface-3); color: var(--ffb-text); }
+.ffb__icon--primary { background: color-mix(in oklab, var(--ffb-primary) 12%, var(--ffb-surface)); color: var(--ffb-primary); }
+.ffb__icon--warning { background: color-mix(in oklab, var(--ffb-warning) 16%, var(--ffb-surface)); color: color-mix(in oklab, var(--ffb-warning) 70%, var(--ffb-text)); }
+.ffb__icon--info { background: color-mix(in oklab, var(--ffb-info) 14%, var(--ffb-surface)); color: var(--ffb-info); }
+.ffb__icon--success { background: color-mix(in oklab, var(--ffb-success) 14%, var(--ffb-surface)); color: var(--ffb-success); }
+.ffb__icon--danger { background: color-mix(in oklab, var(--ffb-danger) 12%, var(--ffb-surface)); color: var(--ffb-danger); }
+
+.ffb__kind {
+    display: block;
+    color: var(--ffb-text-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.ffb__name {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.3;
+}
+
+.ffb__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+}
+
+.ffb__meta:empty {
+    display: none;
+}
+
+.ffb__chip {
+    padding: 0.1875rem 0.5rem;
+    border-radius: 0.375rem;
+    background: var(--ffb-surface-3);
+    color: var(--ffb-text);
+    font-size: 0.75rem;
+}
+
+
+.ffb__outcomes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--ffb-border);
+    font-size: 0.75rem;
+}
+
+.ffb__tone { font-weight: 600; }
+.ffb__tone--success { color: var(--ffb-success-text); }
+.ffb__tone--warning { color: color-mix(in oklab, var(--ffb-warning) 70%, var(--ffb-text)); }
+.ffb__tone--danger { color: var(--ffb-danger); }
+.ffb__tone--primary { color: var(--ffb-primary); }
+.ffb__tone--gray { color: var(--ffb-text-muted); }
+
+.ffb__problem {
+    display: block;
+    margin-top: 0.5rem;
+    color: var(--ffb-danger);
+    font-size: 0.8125rem;
+}
+
+.ffb__tools {
+    position: absolute;
+    top: 0.5rem;
+    inset-inline-end: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.ffb__drag {
+    color: var(--ffb-text-muted);
+    cursor: grab;
+}
+
+.ffb__plus-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ffb__link {
+    width: 2px;
+    height: 1.25rem;
+    background: var(--ffb-border-strong);
+}
+
+.ffb__plus {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--ffb-border-strong);
+    border-radius: 999px;
+    background: var(--ffb-surface);
+    color: var(--ffb-primary);
+    box-shadow: var(--ffb-shadow);
+    cursor: pointer;
+    transition: background-color 0.12s, color 0.12s, transform 0.12s;
+}
+
+.ffb__plus:hover,
+.ffb__plus-row.is-over .ffb__plus {
+    background: var(--ffb-primary);
+    color: var(--ffb-primary-fg);
+    transform: scale(1.1);
+}
+
+.ffb__plus-row.is-over .ffb__link {
+    background: var(--ffb-primary);
+}
+
+.ffb__menu-label {
+    display: block;
+    font-weight: 600;
+}
+
+.ffb__menu-help {
+    display: block;
+    color: var(--ffb-text-muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+.ffb__condition {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+    border: 1px solid color-mix(in oklab, var(--ffb-warning) 40%, var(--ffb-border));
+    border-radius: 999px;
+    background: var(--ffb-surface);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.ffb__condition .ffb__icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+}
+
+.ffb__branch {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem 18.5rem 2.5rem;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    padding-block: 1.25rem;
+}
+
+/* The fork: down from the condition, across to the "No" bypass; the merge mirrors it below. */
+.ffb__branch::before {
+    content: '';
+    position: absolute;
+    top: -1.25rem;
+    left: 50%;
+    width: 2px;
+    height: 1.25rem;
+    background: var(--ffb-border-strong);
+}
+
+.ffb__branch::after,
+.ffb__merge {
+    content: '';
+    position: absolute;
+    left: 50%;
+    right: 1.25rem;
+    height: 2px;
+    background: var(--ffb-border-strong);
+}
+
+.ffb__branch::after { top: 0; }
+.ffb__merge { bottom: 0; }
+
+.ffb__lane {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* The "Yes" lane's line from the fork down to the card and on to the merge. */
+.ffb__lane::before {
+    content: '';
+    position: absolute;
+    top: -1.25rem;
+    bottom: -1.25rem;
+    left: calc(50% - 1px);
+    width: 2px;
+    background: var(--ffb-border-strong);
+    z-index: 0;
+}
+
+.ffb__lane > * {
+    position: relative;
+    z-index: 1;
+}
+
+.ffb__lane .ffb__node {
+    width: 100%;
+}
+
+.ffb__lane--no::before {
+    background: none;
+    border-left: 2px dashed var(--ffb-border-strong);
+}
+
+.ffb__lane-label {
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 650;
+}
+
+.ffb__lane-label--yes { background: color-mix(in oklab, var(--ffb-success) 14%, var(--ffb-surface)); color: var(--ffb-success-text); }
+.ffb__lane-label--no { background: var(--ffb-surface-3); color: var(--ffb-text-muted); }
+
+.ffb__skip {
+    margin-top: 1rem;
+    padding: 0.5rem 0.125rem;
+    border-radius: 999px;
+    background: var(--ffb-surface-2);
+    color: var(--ffb-text-muted);
+    font-size: 0.75rem;
+    writing-mode: vertical-rl;
+}
+
+/* If / else: the paths of a branch side by side, each its own list of cards. The fork joins the
+   centres of the outer paths below the branch card; the paths meet again under the longest one. */
+.ffb__split {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: 1.5rem;
+    padding-top: 1.25rem;
+}
+
+.ffb__split::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(50% - 1px);
+    width: 2px;
+    height: 1.25rem;
+    background: var(--ffb-border-strong);
+}
+
+.ffb__path {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 17rem;
+    padding-top: 1.25rem;
+}
+
+/* Narrower cards in paths, so a branch's two paths fit the canvas side by side. */
+.ffb__path .ffb__node {
+    width: 17rem;
+}
+
+/* Half of the fork bar per path: from its centre to the gap's middle. */
+.ffb__path::before,
+.ffb__path::after {
+    content: '';
+    position: absolute;
+    height: 2px;
+    background: var(--ffb-border-strong);
+}
+
+.ffb__path::before { top: 0; }
+.ffb__path::after { bottom: 0; }
+.ffb__path:first-child::before,
+.ffb__path:first-child::after { left: 50%; right: -0.75rem; }
+.ffb__path:last-child::before,
+.ffb__path:last-child::after { left: -0.75rem; right: 50%; }
+
+.ffb__path > .ffb__lane-label {
+    position: relative;
+    margin-bottom: 0.25rem;
+}
+
+.ffb__path > .ffb__lane-label::before {
+    content: '';
+    position: absolute;
+    top: -1.25rem;
+    left: calc(50% - 1px);
+    width: 2px;
+    height: 1.25rem;
+    background: var(--ffb-border-strong);
+}
+
+.ffb__flow--path {
+    width: 100%;
+}
+
+.ffb__path-empty {
+    color: var(--ffb-text-muted);
+    font-size: 0.75rem;
+}
+
+/* The line from the last card of a shorter path down to where the paths meet. */
+.ffb__path-tail {
+    flex: 1;
+    width: 2px;
+    min-height: 1.25rem;
+    background: var(--ffb-border-strong);
+}
+
+.ffb.is-testing .ffb__path.is-not-taken {
+    opacity: 0.45;
+}
+
+.ffb.is-testing .ffb__path.is-taken > .ffb__lane-label {
+    outline: 2px solid var(--ffb-success);
+}
+
+.ffb__panel {
+    position: sticky;
+    top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border: 1px solid var(--ffb-border-subtle);
+    border-radius: 0.75rem;
+    background: var(--ffb-surface);
+    box-shadow: var(--ffb-shadow);
+}
+
+.ffb__panel-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 650;
+}
+
+.ffb__readonly {
+    margin: 0;
+    color: color-mix(in oklab, var(--ffb-warning) 70%, var(--ffb-text));
+    font-size: 0.8125rem;
+}
+
+.ffb__label {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.ffb__outcomes-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--ffb-border-subtle);
+}
+
+.ffb__out {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--ffb-border-subtle);
+    border-radius: 0.625rem;
+    font-size: 0.8125rem;
+}
+
+.ffb__help {
+    margin: 0;
+    color: var(--ffb-text-muted);
+    font-size: 0.75rem;
+}
+
+/* Warnings: worth a look, they do not stop saving (FlowDefinition::warnings()). */
+.ffb__warning {
+    display: block;
+    margin-top: 0.5rem;
+    color: var(--ffb-warning);
+    font-size: 0.8125rem;
+}
+
+.ffb__node.has-warning:not(.has-problem) {
+    border-color: color-mix(in oklab, var(--ffb-warning) 45%, var(--ffb-border));
+}
+
+/* Test mode: the path lights up, the rest steps back. */
+.ffb.is-testing .ffb__node.is-test-passed,
+.ffb.is-testing .ffb__node.is-test-stopped {
+    border-color: color-mix(in oklab, var(--ffb-success) 55%, var(--ffb-border));
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ffb-success) 14%, transparent);
+}
+
+.ffb.is-testing .ffb__node.is-test-stopped {
+    border-color: color-mix(in oklab, var(--ffb-danger) 55%, var(--ffb-border));
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ffb-danger) 14%, transparent);
+}
+
+.ffb.is-testing .ffb__node.is-test-stuck {
+    border-color: color-mix(in oklab, var(--ffb-warning) 60%, var(--ffb-border));
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ffb-warning) 16%, transparent);
+}
+
+.ffb.is-testing .ffb__node.is-test-skipped,
+.ffb.is-testing .ffb__node.is-test-not-reached {
+    opacity: 0.45;
+}
+
+.ffb.is-testing .ffb__branch.is-test-no .ffb__lane:not(.ffb__lane--no) .ffb__lane-label,
+.ffb.is-testing .ffb__branch.is-test-yes .ffb__lane--no .ffb__lane-label,
+.ffb.is-testing .ffb__branch.is-test-yes .ffb__skip {
+    opacity: 0.4;
+}
+
+.ffb.is-testing .ffb__branch.is-test-no .ffb__skip {
+    border-color: var(--ffb-text-muted);
+    color: var(--ffb-text);
+}
+
+.ffb__test {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.625rem;
+    font-size: 0.8125rem;
+}
+
+.ffb__test-state {
+    font-weight: 600;
+}
+
+.is-test-passed .ffb__test-state { color: var(--ffb-success-text); }
+.is-test-stopped .ffb__test-state { color: var(--ffb-danger); }
+.is-test-stuck .ffb__test-state { color: var(--ffb-warning); }
+.is-test-skipped .ffb__test-state,
+.is-test-not-reached .ffb__test-state { color: var(--ffb-text-muted); }
+
+.ffb__test-why,
+.ffb__test-note {
+    color: var(--ffb-text-muted);
+}
+
+.ffb__test-note::before {
+    content: "· ";
+}
+
+.ffb__test-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.ffb__test-panel > .ffb__panel-title {
+    margin-top: -0.5rem;
+}
+
+.ffb__test-label {
+    margin-top: 0.25rem;
+}
+
+.ffb__test-result {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    border: 1px solid var(--ffb-border);
+    border-radius: 0.75rem;
+    background: var(--ffb-surface-2);
+}
+
+.ffb__test-result--finished { border-color: color-mix(in oklab, var(--ffb-success) 45%, var(--ffb-border)); }
+.ffb__test-result--returned { border-color: color-mix(in oklab, var(--ffb-warning) 45%, var(--ffb-border)); }
+.ffb__test-result--stuck { border-color: color-mix(in oklab, var(--ffb-danger) 45%, var(--ffb-border)); }
+
+.ffb__test-outcome {
+    margin: 0.25rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* The sheet controls only appear on a phone, where the panel is a bottom sheet. */
+.ffb__sheet-bar {
+    display: none;
+}
+
+@media (max-width: 79.99rem) {
+    .ffb {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ffb__panel {
+        position: static;
+    }
+}
+
+/*
+ * Phone: the settings and test panel slide up over the canvas instead of sitting
+ * below a long flow, so picking a card shows its settings straight away. The
+ * handle folds the sheet down to its title (and, while testing, the outcome) so
+ * the highlighted path on the canvas stays in view.
+ */
+@media (max-width: 47.99rem) {
+    .ffb__canvas {
+        min-height: 0;
+        padding: 1.75rem 0.25rem 2rem;
+    }
+
+    .ffb__toolbar {
+        margin-inline: 0.25rem;
+    }
+
+    .ffb__kind {
+        letter-spacing: 0.03em;
+    }
+
+    .ffb.has-sheet {
+        padding-bottom: 55dvh;
+    }
+
+    .ffb:not(.has-sheet) .ffb__panel {
+        display: none;
+    }
+
+    .ffb__panel {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 30;
+        max-height: 70dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0.5rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+        border-radius: 1rem 1rem 0 0;
+        box-shadow: 0 -8px 24px -6px rgb(0 0 0 / 0.18);
+    }
+
+    .ffb__sheet-bar {
+        position: sticky;
+        top: -0.5rem;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: -0.5rem -1rem 0;
+        padding: 0.25rem 0.5rem;
+        background: var(--ffb-surface);
+    }
+
+    .ffb__sheet-handle {
+        display: grid;
+        place-items: center;
+        width: 4rem;
+        height: 1.75rem;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .ffb__sheet-handle span {
+        width: 2.5rem;
+        height: 0.3125rem;
+        border-radius: 999px;
+        background: var(--ffb-border-strong);
+    }
+
+    .ffb__sheet-close {
+        position: absolute;
+        inset-inline-end: 0.5rem;
+        display: grid;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border: 0;
+        border-radius: 999px;
+        background: var(--ffb-surface-3);
+        color: var(--ffb-text-muted);
+        cursor: pointer;
+    }
+
+    .ffb__sheet-close svg {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    .ffb__sheet-handle:focus-visible,
+    .ffb__sheet-close:focus-visible {
+        outline: 2px solid var(--ffb-primary);
+        outline-offset: 2px;
+    }
+
+    .ffb__panel.is-collapsed > :not(.ffb__sheet-bar, .ffb__kind, .ffb__panel-title, .ffb__test-panel),
+    .ffb__panel.is-collapsed .ffb__test-panel > :not(.ffb__kind, .ffb__panel-title, .ffb__test-result) {
+        display: none;
+    }
+
+    /* Where the test ends up comes first; the inputs follow. */
+    .ffb__test-panel > .ffb__kind,
+    .ffb__test-panel > .ffb__panel-title {
+        order: -2;
+    }
+
+    .ffb__test-panel > .ffb__test-result {
+        order: -1;
+        margin-top: 0;
+    }
+
+    .ffb.has-sheet:has(.ffb__panel.is-collapsed) {
+        padding-bottom: 10rem;
+    }
+}
+
+/*
+ * Test run player (0.6.0): the card the run is at pulses as running, then settles on what
+ * happened; the panel has the controls, the decision prompt and the run log.
+ */
+.ffb.is-testing .ffb__node.is-current {
+    outline: 2px solid var(--ffb-primary);
+    outline-offset: 3px;
+    animation: ffb-running 0.7s ease-out 1;
+}
+
+.ffb.is-testing .ffb__node.is-test-waiting {
+    border-color: color-mix(in oklab, var(--ffb-warning) 60%, var(--ffb-border));
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ffb-warning) 16%, transparent);
+}
+
+.is-test-waiting .ffb__test-state { color: var(--ffb-warning); }
+
+@keyframes ffb-running {
+    0% { outline-color: color-mix(in oklab, var(--ffb-primary) 20%, transparent); box-shadow: 0 0 0 0 color-mix(in oklab, var(--ffb-primary) 35%, transparent); }
+    60% { box-shadow: 0 0 0 8px color-mix(in oklab, var(--ffb-primary) 0%, transparent); }
+    100% { outline-color: var(--ffb-primary); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ffb.is-testing .ffb__node.is-current { animation: none; }
+}
+
+.ffb__test-result--waiting { border-color: color-mix(in oklab, var(--ffb-warning) 55%, var(--ffb-border)); }
+
+.ffb__test-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.625rem;
+}
+
+.ffb__test-decide {
+    padding: 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--ffb-warning) 55%, var(--ffb-border));
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--ffb-warning) 7%, var(--ffb-surface));
+}
+
+.ffb__test-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.ffb__test-record {
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--ffb-border);
+    border-radius: 0.625rem;
+    background: var(--ffb-surface-2);
+    font-size: 0.8125rem;
+}
+
+.ffb__test-record-label {
+    margin: 0;
+    font-weight: 600;
+}
+
+.ffb__test-details {
+    display: grid;
+    gap: 0.125rem;
+    margin: 0.375rem 0;
+}
+
+.ffb__test-details > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+}
+
+.ffb__test-details dt {
+    color: var(--ffb-text-muted);
+}
+
+.ffb__test-details dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.ffb__log {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ffb__log-row {
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--ffb-border);
+    border-inline-start-width: 3px;
+    border-radius: 0.5rem;
+    background: var(--ffb-surface);
+    font-size: 0.8125rem;
+    min-width: 0;
+}
+
+.ffb__log-row.is-test-passed { border-inline-start-color: var(--ffb-success); }
+.ffb__log-row.is-test-stopped { border-inline-start-color: var(--ffb-danger); }
+.ffb__log-row.is-test-waiting,
+.ffb__log-row.is-test-stuck { border-inline-start-color: var(--ffb-warning); }
+.ffb__log-row.is-test-skipped { border-inline-start-color: var(--ffb-border-strong); }
+.ffb__log-row.is-focused { outline: 2px solid var(--ffb-primary); outline-offset: 1px; }
+
+.ffb__log-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.ffb__log-head:focus-visible {
+    outline: 2px solid var(--ffb-primary);
+    outline-offset: 2px;
+}
+
+.ffb__log-number {
+    color: var(--ffb-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.ffb__log-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ffb__log-line {
+    margin: 0.25rem 0 0;
+    overflow-wrap: anywhere;
+}
+
+.ffb__log-key {
+    color: var(--ffb-text-muted);
+}
+
+.ffb__log-key::after {
+    content: ":";
+}
+
+.ffb__log-effect::before {
+    content: "→ ";
+    color: var(--ffb-text-muted);
+}
+
+.ffb__log-why {
+    color: var(--ffb-text-muted);
+}
+
+.ffb__source {
+    display: inline-block;
+    margin-inline-start: 0.25rem;
+    padding: 0 0.375rem;
+    border-radius: 999px;
+    background: var(--ffb-surface-3);
+    color: var(--ffb-text-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    white-space: nowrap;
+}
+
+.ffb__source--record { background: color-mix(in oklab, var(--ffb-info) 14%, var(--ffb-surface)); color: var(--ffb-info); }
+.ffb__source--tester { background: color-mix(in oklab, var(--ffb-primary) 12%, var(--ffb-surface)); color: var(--ffb-primary); }
+.ffb__source--overridden { background: color-mix(in oklab, var(--ffb-warning) 16%, var(--ffb-surface)); color: color-mix(in oklab, var(--ffb-warning) 70%, var(--ffb-text)); }
+
+@media (max-width: 47.99rem) {
+    /* Folded, the sheet keeps the outcome and the controls (inside the result box) in view. */
+    .ffb__panel.is-collapsed .ffb__test-panel > .ffb__test-decide {
+        display: block;
+    }
+
+    .ffb__test-panel > .ffb__test-decide {
+        order: -1;
+    }
+}

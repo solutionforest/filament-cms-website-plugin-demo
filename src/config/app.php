@@ -176,6 +176,8 @@ return [
         App\Providers\Filament\TabPanelProvider::class,
         App\Providers\Filament\LightBoxPanelProvider::class,
         App\Providers\Filament\ContactFormPanelProvider::class,
+        App\Providers\Filament\FlowBuilderPanelProvider::class,
+        App\Providers\Filament\UnsavedChangesPanelProvider::class,
         App\Providers\RouteServiceProvider::class,
     ])->toArray(),
 

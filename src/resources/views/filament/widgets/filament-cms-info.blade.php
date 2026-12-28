@@ -1,36 +1,34 @@
 @use('App\Support\PluginInfo')
-<x-filament-widgets::widget class="fi-filament-cms-info-widget">
-    <x-filament::section>
-        @foreach (PluginInfo::allPlguins() as $pluginName)
-            @php
-                $panel = filament()->getPanel(PluginInfo::panelId($pluginName));
-                $demoUrl = $panel->getHomeUrl() ?? $panel->getUrl();
-            @endphp
-            <div style="display: flex; gap: 0.4rem; align-items: center; width: 100%;">
-                <span class="text-sm">
-                    {{ PluginInfo::displayName($pluginName) }}
-                </span>
-                <x-filament::badge
-                    :href="PluginInfo::filamentPluginUrl($pluginName)"
-                    tag="a"
-                    target="_blank"
-                    color="gray"
-                    outlined
-                    size="sm"
-                    icon="heroicon-m-arrow-top-right-on-square"
-                >
-                    {{ PluginInfo::installedVersion($pluginName) }}
-                </x-filament::badge>
-                <x-filament::link
-                    :href="$demoUrl"
-                    size="sm"
-                    icon="heroicon-m-arrow-right"
-                    style="margin-left: auto;"
-                    :tooltip="PluginInfo::displayName($pluginName)"
-                >
-                    View Demo
-                </x-filament::link>
+@use('Filament\Actions\ActionGroup')
+@use('Filament\Actions\Action')
+<x-filament-widgets::widget 
+    class="fi-filament-cms-info-widget grid gap-6 grid-cols-2 md:grid-cols-4"
+>
+    @foreach (PluginInfo::allPlguins() as $pluginName)
+        @php
+            $panel = filament()->getPanel(PluginInfo::panelId($pluginName));
+            $demoUrl = $panel?->getHomeUrl() ?? $panel?->getUrl() ?? null;
+            $pluginUrl = PluginInfo::filamentPluginUrl($pluginName);
+            
+            $pluginDisplayName = PluginInfo::displayName($pluginName);
+            $pluginVersion = PluginInfo::installedVersion($pluginName);
+
+        @endphp
+        <x-filament::section
+            :class="\Arr::toCssClasses([
+                'relative group cursor-pointer',
+                '[&_.fi-section-content]:py-10',
+                'transform transition hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:transform-none hover:bg-primary-500/20',
+            ])"
+        >
+            <span class="font-oswald text-[20px] font-[600] tracking-wider text-gray-700 group-hover:text-primary-500">{{ $pluginDisplayName }}</span>
+            <div class="hover:visible flex gap-3 items-center justify-center">
+                @if (filled($demoUrl))
+                    <x-filament::link :href="$demoUrl">Demo</x-filament::link>
+                @endif
+                <x-filament::link :href="$pluginUrl" target="_blank" icon="heroicon-o-book-open">Documentation</x-filament::link>
             </div>
-        @endforeach
-    </x-filament::section>
+            <x-filament::badge class="absolute -top-3 -right-3" color="gray">{{ $pluginVersion }}</x-filament::badge>
+        </x-filament::section>
+    @endforeach
 </x-filament-widgets::widget>

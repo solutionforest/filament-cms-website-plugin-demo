@@ -27,6 +27,8 @@ class DatabaseSeeder extends Seeder
             $demoUser->assignRole($demoUserRoles);
         }
         $this->call(NestableTreeSeeder::class);
+        $this->call(ApprovalFlowSeeder::class);
+        $this->call(DemoArticleSeeder::class);
     }
 
     private function createDemoUserRoles(): array
